@@ -1,85 +1,850 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IMKON PLUS</title>
-
-<style>
-body{
-    margin:0;
-    padding:0;
-    font-family:Arial,sans-serif;
-    background:#f5f5f5;
-}
-
-header{
-    background:#007b3d;
-    color:white;
-    text-align:center;
-    padding:20px;
-}
-
-.container{
-    max-width:1000px;
-    margin:auto;
-    padding:15px;
-}
-
-.card{
-    background:white;
-    border-radius:12px;
-    padding:15px;
-    margin-bottom:15px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.1);
-}
-
-.price{
-    color:#008000;
-    font-weight:bold;
-    font-size:18px;
-}
-
-.box{
-    color:#666;
-}
-
-h2{
-    margin-top:0;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Имкон плюс — Каталог заказов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 12px 12px 110px;
+      background: #121417;
+      color: #f3f5f7;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 4px 0 12px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: 1px solid #2b303a;
+      background: #1c2026;
+      color: #e5e9f0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+    .tab.active {
+      background: #2b82f6;
+      border-color: #2b82f6;
+      color: #fff;
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .card {
+      background: #1b1f26;
+      border: 1px solid #2a303c;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .price {
+      font-size: 13px;
+      color: #60a5fa;
+      font-weight: 600;
+    }
+    .rule-note {
+      font-size: 11px;
+      color: #fbbf24;
+      line-height: 1.25;
+    }
+    .variant-select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #333b4d;
+      background: #12151b;
+      color: #f3f5f7;
+      font-size: 12px;
+    }
+    .assorti-btn {
+      width: 100%;
+      border: 1px solid #3b82f6;
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .assorti-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #2b3240;
+      color: #fff;
+    }
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .qty {
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #171a21;
+      border-top: 1px solid #2c3340;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+    .summary {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .checkout-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #1b1f26;
+      border: 1px solid #2e3646;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid #333b4d;
+      background: #12151b;
+      color: #fff;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-cancel {
+      flex: 1;
+      background: #2b3240;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-send {
+      flex: 2;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
-
 <body>
+  <h1>Имкон плюс — Каталог</h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
 
-<header>
-    <h1>IMKON PLUS</h1>
-    <p>Каталог продукции</p>
-</header>
-
-<div class="container">
-
-    <div class="card">
-        <h2>Doda</h2>
-        <p>Вишня • Малина • Клубника</p>
-        <p class="price">6500 сум / шт</p>
-        <p class="box">20 шт в коробке</p>
+  <div class="bottom-bar">
+    <div class="summary">
+      <div>Позиций: <strong id="totalCount">0</strong></div>
+      <div>Итого: <strong id="totalSum">0</strong> сум</div>
     </div>
+    <button class="checkout-btn" id="openCheckoutBtn">Оформить</button>
+  </div>
 
-    <div class="card">
-        <h2>Grand</h2>
-        <p>Ваниль • Кофейный • Сгущёнка</p>
-        <p class="price">5100 сум / шт</p>
-        <p class="box">20 шт в коробке</p>
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <h2>Оформление заказа</h2>
+      <div class="field">
+        <label for="companyInput">Название фирмы / точки *</label>
+        <input type="text" id="companyInput" placeholder="Например: Маркет №3" />
+      </div>
+      <div class="field">
+        <label for="phoneInput">Номер телефона *</label>
+        <input type="tel" id="phoneInput" placeholder="+998 90 123 45 67" />
+      </div>
+      <div id="orderPreview" style="font-size: 12px; color: #cbd5e1; max-height: 160px; overflow-y: auto; white-space: pre-line; background: #12151b; padding: 8px; border-radius: 8px;"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeCheckoutBtn">Назад</button>
+        <button class="btn-send" id="confirmSendBtn">Отправить заказ</button>
+      </div>
     </div>
+  </div>
 
-    <div class="card">
-        <h2>Рожок</h2>
-        <p class="price">3700 сум / шт</p>
-        <p class="box">20 шт в коробке</p>
-    </div>
+  <script>
+    const BOT_TOKEN = "7891960878:AAHaJTO5rFCCMQmOUuUxq13mwfyKYGpJMg0";
+    const ADMIN_CHAT_ID = "7055963131";
 
-</div>
+    // mode:
+    // "box"     -> цена за 1 шт. мороженого, но пробивается по коробке (step = 1 коробка, сумма = qty * boxSize * price)
+    // "piece"   -> поштучно (step = 1 шт., сумма = qty * price)
+    // "step3"   -> строго по 3 шт. (3, 6, 9...)
+    // "step2"   -> строго по 2 шт. (2, 4, 6...)
+    const CATALOG = {
+      "Мороженое (коробки)": [
+        {
+          id: "m_doda",
+          name: "Дода",
+          price: 6500,
+          boxSize: 20,
+          mode: "box",
+          variants: ["Вишня", "Малина", "Клубника"]
+        },
+        {
+          id: "m_grand",
+          name: "Гранд",
+          price: 5100,
+          boxSize: 20,
+          mode: "box",
+          variants: ["Ванил", "Кофейный", "Сгущёнкой"]
+        },
+        {
+          id: "m_rozhok",
+          name: "Рожок",
+          price: 3700,
+          boxSize: 20,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_present",
+          name: "Пресент",
+          price: 6350,
+          boxSize: 24,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_magic_dark",
+          name: "Мэжик рол чер/шок",
+          price: 8000,
+          boxSize: 6,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_magic_white",
+          name: "Мэжик рол бел/шок",
+          price: 8000,
+          boxSize: 6,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_choco_dark",
+          name: "Шоко фантазия чер/шок",
+          price: 10000,
+          boxSize: 6,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_choco_white",
+          name: "Шоко фантазия бел/шок",
+          price: 10000,
+          boxSize: 6,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_20kop",
+          name: "20 копейки",
+          price: 3910,
+          boxSize: 24,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_real_plombir",
+          name: "Реальный пломбир",
+          price: 7600,
+          boxSize: 24,
+          mode: "box",
+          variants: ["Ванил", "Шоко", "Крем брьюле", "Малина", "Клубника", "Фисташ"],
+          hasAssorti: true
+        },
+        {
+          id: "m_imkon_cup",
+          name: "Имкон стаканчик",
+          price: 2500,
+          boxSize: 50,
+          mode: "box",
+          variants: ["Ванил", "Кофейный"]
+        },
+        {
+          id: "m_frustik",
+          name: "Фрустик",
+          price: 2330,
+          boxSize: 56,
+          mode: "box",
+          variants: ["Клубника", "Киви", "Арбуз"]
+        },
+        {
+          id: "m_sandwich",
+          name: "Сендвич",
+          price: 6200,
+          boxSize: 28,
+          mode: "box",
+          variants: ["Шоко", "Ванил"]
+        },
+        {
+          id: "m_best",
+          name: "Бест",
+          price: 4700,
+          boxSize: 24,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_big",
+          name: "Биг",
+          price: 5400,
+          boxSize: 24,
+          mode: "box",
+          variants: ["Ванил", "Кофейный"]
+        },
+        {
+          id: "m_kardinal_white",
+          name: "Кардинал бел/шоко",
+          price: 5400,
+          boxSize: 24,
+          mode: "box",
+          variants: []
+        },
+        {
+          id: "m_kardinal_dark",
+          name: "Кардинал чер/шок",
+          price: 5400,
+          boxSize: 24,
+          mode: "box",
+          variants: []
+        }
+      ],
+      "Поштучно и весовое": [
+        {
+          id: "p_kg",
+          name: "Килограмовый",
+          price: 31675,
+          mode: "piece",
+          unitLabel: "шт.",
+          note: "Поштучно",
+          variants: ["Ванил", "Сгущёнка", "Банан", "Шоколад", "Малина", "Клубника"],
+          hasAssorti: true
+        },
+        {
+          id: "p_doda_bucket",
+          name: "Дода ведро 450 гр",
+          price: 19300,
+          mode: "piece",
+          unitLabel: "шт.",
+          note: "Поштучно",
+          variants: ["Вишня", "Малина", "Клубника"]
+        },
+        {
+          id: "p_dessert",
+          name: "Десертный",
+          price: 25300,
+          mode: "piece",
+          unitLabel: "шт.",
+          note: "Поштучно",
+          variants: ["Чизкейк", "Брауни", "Кокос", "Тирамису"]
+        },
+        {
+          id: "p_chuchvora_1",
+          name: "Чучвора Дода 1 кг",
+          price: 42000,
+          mode: "piece",
+          unitLabel: "шт.",
+          note: "Поштучно",
+          variants: []
+        },
+        {
+          id: "p_chuchvora_05",
+          name: "Чучвора Дода 0.5 кг",
+          price: 21000,
+          mode: "piece",
+          unitLabel: "шт.",
+          note: "Поштучно",
+          variants: []
+        },
+        {
+          id: "p_caramel_bar",
+          name: "Карамельный батончик",
+          price: 5000,
+          mode: "piece",
+          unitLabel: "шт.",
+          note: "Поштучно (в коробке 20 шт.)",
+          variants: []
+        }
+      ],
+      "Фарш и тесто": [
+        {
+          id: "f_250",
+          name: "Фарш имкон 250 гр",
+          price: 26750,
+          mode: "step2",
+          unitLabel: "шт.",
+          note: "Строго по 2 шт. (2, 4, 6...)",
+          variants: []
+        },
+        {
+          id: "f_450",
+          name: "Фарш имкон 450 гр",
+          price: 48150,
+          mode: "step2",
+          unitLabel: "шт.",
+          note: "Строго по 2 шт. (2, 4, 6...)",
+          variants: []
+        },
+        {
+          id: "f_pure_300",
+          name: "Pure meat фарш 300 гр",
+          price: 32700,
+          mode: "step3",
+          unitLabel: "шт.",
+          note: "Строго по 3 шт. (3, 6, 9...)",
+          variants: []
+        },
+        {
+          id: "f_pure_500_farsh",
+          name: "Pure meat фарш 500 гр",
+          price: 54500,
+          mode: "step2",
+          unitLabel: "шт.",
+          note: "Строго по 2 шт. (2, 4, 6...)",
+          variants: []
+        },
+        {
+          id: "f_pure_500",
+          name: "Pure meat 500 гр",
+          price: 54500,
+          mode: "step2",
+          unitLabel: "шт.",
+          note: "Строго по 2 шт. (2, 4, 6...)",
+          variants: []
+        },
+        {
+          id: "f_pure_700",
+          name: "Pure meat 700 гр",
+          price: 76300,
+          mode: "step2",
+          unitLabel: "шт.",
+          note: "Строго по 2 шт. (2, 4, 6...)",
+          variants: []
+        },
+        {
+          id: "t_sliced_25",
+          name: "Тесто нарезанный 25 шт",
+          price: 30000,
+          mode: "step3",
+          unitLabel: "шт.",
+          note: "Строго по 3 шт. (3, 6, 9...)",
+          variants: []
+        },
+        {
+          id: "t_unsliced_900",
+          name: "Тесто не нарезан 900 гр",
+          price: 30000,
+          mode: "step3",
+          unitLabel: "шт.",
+          note: "Строго по 3 шт. (3, 6, 9...)",
+          variants: []
+        }
+      ]
+    };
 
+    const categories = Object.keys(CATALOG);
+    let activeCategory = categories[0];
+
+    // Ключ корзины: `${item.id}::${variant}`
+    const cart = {};
+    const selectedVariantByItem = {};
+
+    function getDefaultVariant(item) {
+      if (item.variants && item.variants.length > 0) {
+        return item.variants[0];
+      }
+      return "";
+    }
+
+    function getCurrentVariant(item) {
+      if (selectedVariantByItem[item.id] !== undefined) {
+        return selectedVariantByItem[item.id];
+      }
+      const def = getDefaultVariant(item);
+      selectedVariantByItem[item.id] = def;
+      return def;
+    }
+
+    function getCartKey(itemId, variant) {
+      return `${itemId}::${variant || ""}`;
+    }
+
+    function getStep(item) {
+      if (item.mode === "box") return 1;
+      if (item.mode === "step3") return 3;
+      if (item.mode === "step2") return 2;
+      return 1;
+    }
+
+    function getLineSum(item, qty) {
+      if (item.mode === "box") {
+        return qty * item.boxSize * item.price;
+      }
+      return qty * item.price;
+    }
+
+    function formatSum(num) {
+      return Number(num || 0).toLocaleString("ru-RU").replace(/,/g, " ");
+    }
+
+    function changeQty(item, direction) {
+      const variant = getCurrentVariant(item);
+      const key = getCartKey(item.id, variant);
+      const step = getStep(item);
+      const currentQty = cart[key] ? cart[key].qty : 0;
+      const nextQty = currentQty + direction * step;
+
+      if (nextQty <= 0) {
+        delete cart[key];
+      } else {
+        cart[key] = { item, variant, qty: nextQty };
+      }
+
+      renderGrid();
+      updateSummary();
+    }
+
+    function toggleAssorti(item) {
+      const current = getCurrentVariant(item);
+      if (current === "Ассорти") {
+        selectedVariantByItem[item.id] = getDefaultVariant(item);
+      } else {
+        selectedVariantByItem[item.id] = "Ассорти";
+      }
+      renderGrid();
+      updateSummary();
+    }
+
+    function updateSummary() {
+      let totalPositions = 0;
+      let totalSum = 0;
+
+      Object.values(cart).forEach(({ item, qty }) => {
+        if (qty > 0) {
+          totalPositions += 1;
+          totalSum += getLineSum(item, qty);
+        }
+      });
+
+      document.getElementById("totalCount").textContent = totalPositions;
+      document.getElementById("totalSum").textContent = formatSum(totalSum);
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (cat === activeCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          activeCategory = cat;
+          renderTabs();
+          renderGrid();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderGrid() {
+      const gridEl = document.getElementById("grid");
+      gridEl.innerHTML = "";
+      const items = CATALOG[activeCategory] || [];
+
+      items.forEach((item) => {
+        const variant = getCurrentVariant(item);
+        const key = getCartKey(item.id, variant);
+        const qty = cart[key] ? cart[key].qty : 0;
+        const step = getStep(item);
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const title = document.createElement("div");
+        title.className = "title";
+        title.textContent = item.name;
+        card.appendChild(title);
+
+        const price = document.createElement("div");
+        price.className = "price";
+        if (item.mode === "box") {
+          price.textContent = `${formatSum(item.price)} сум / ${item.boxSize} шт. в кор.`;
+        } else {
+          price.textContent = `${formatSum(item.price)} сум / ${item.unitLabel}`;
+        }
+        card.appendChild(price);
+
+        const noteText = item.mode === "box"
+          ? `Строго по коробке (${item.boxSize} шт.)`
+          : item.note;
+        if (noteText) {
+          const note = document.createElement("div");
+          note.className = "rule-note";
+          note.textContent = noteText;
+          card.appendChild(note);
+        }
+
+        if (item.variants && item.variants.length > 0) {
+          const select = document.createElement("select");
+          select.className = "variant-select";
+
+          const optionsList = [...item.variants];
+          if (item.hasAssorti && !optionsList.includes("Ассорти")) {
+            optionsList.push("Ассорти");
+          }
+
+          optionsList.forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = v;
+            opt.textContent = v;
+            if (v === variant) opt.selected = true;
+            select.appendChild(opt);
+          });
+
+          select.onchange = (e) => {
+            selectedVariantByItem[item.id] = e.target.value;
+            renderGrid();
+            updateSummary();
+          };
+          card.appendChild(select);
+        }
+
+        if (item.hasAssorti) {
+          const assortiBtn = document.createElement("button");
+          assortiBtn.type = "button";
+          assortiBtn.className = "assorti-btn" + (variant === "Ассорти" ? " active" : "");
+          assortiBtn.textContent = variant === "Ассорти" ? "✓ Ассорти выбрано" : "Ассорти";
+          assortiBtn.onclick = () => toggleAssorti(item);
+          card.appendChild(assortiBtn);
+        }
+
+        const controls = document.createElement("div");
+        controls.className = "controls";
+
+        const minusBtn = document.createElement("button");
+        minusBtn.className = "btn";
+        minusBtn.textContent = "−";
+        minusBtn.disabled = qty <= 0;
+        minusBtn.onclick = () => changeQty(item, -1);
+
+        const qtySpan = document.createElement("span");
+        qtySpan.className = "qty";
+        if (item.mode === "box") {
+          qtySpan.textContent = `${qty} кор. (${qty * item.boxSize} шт.)`;
+        } else {
+          qtySpan.textContent = `${qty} шт.`;
+        }
+
+        const plusBtn = document.createElement("button");
+        plusBtn.className = "btn";
+        plusBtn.textContent = `+${step}`;
+        plusBtn.onclick = () => changeQty(item, 1);
+
+        controls.appendChild(minusBtn);
+        controls.appendChild(qtySpan);
+        controls.appendChild(plusBtn);
+        card.appendChild(controls);
+
+        gridEl.appendChild(card);
+      });
+    }
+
+    function buildOrderDetails() {
+      const lines = [];
+      let totalSum = 0;
+
+      Object.values(cart).forEach(({ item, variant, qty }) => {
+        if (qty <= 0) return;
+        const lineSum = getLineSum(item, qty);
+        totalSum += lineSum;
+
+        const variantPart = variant ? ` [${variant}]` : "";
+        if (item.mode === "box") {
+          lines.push(`${item.name}${variantPart} — ${qty} кор. (${qty * item.boxSize} шт.) = ${formatSum(lineSum)} сум`);
+        } else {
+          lines.push(`${item.name}${variantPart} — ${qty} шт. = ${formatSum(lineSum)} сум`);
+        }
+      });
+
+      return { lines, totalSum };
+    }
+
+    async function sendOrderToAdmin(text) {
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: ADMIN_CHAT_ID,
+            text
+          })
+        });
+        const data = await res.json();
+        return Boolean(res.ok && data.ok);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    const modal = document.getElementById("checkoutModal");
+    const previewEl = document.getElementById("orderPreview");
+
+    document.getElementById("openCheckoutBtn").onclick = () => {
+      const { lines, totalSum } = buildOrderDetails();
+      if (lines.length === 0) {
+        alert("Выберите хотя бы одну позицию.");
+        return;
+      }
+      previewEl.textContent = `${lines.join("\n")}\n\nИТОГО: ${formatSum(totalSum)} сум`;
+      modal.classList.add("open");
+    };
+
+    document.getElementById("closeCheckoutBtn").onclick = () => {
+      modal.classList.remove("open");
+    };
+
+    document.getElementById("confirmSendBtn").onclick = async () => {
+      const company = document.getElementById("companyInput").value.trim();
+      const phone = document.getElementById("phoneInput").value.trim();
+
+      if (company.length < 2) {
+        alert("Введите название фирмы или торговой точки.");
+        return;
+      }
+      if (phone.replace(/\D/g, "").length < 7) {
+        alert("Введите корректный номер телефона.");
+        return;
+      }
+
+      const { lines, totalSum } = buildOrderDetails();
+      const message =
+        `ЗАКАЗ (Имкон плюс) | ${company} | ${phone}\n` +
+        `${lines.join("\n")}\n` +
+        `ИТОГО: ${formatSum(totalSum)} сум`;
+
+      const sendBtn = document.getElementById("confirmSendBtn");
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Отправка...";
+
+      try {
+        const sent = await sendOrderToAdmin(message);
+        if (sent) {
+          alert("✅ Заказ отправлен!");
+          Object.keys(cart).forEach((k) => delete cart[k]);
+          document.getElementById("companyInput").value = "";
+          document.getElementById("phoneInput").value = "";
+          modal.classList.remove("open");
+          renderGrid();
+          updateSummary();
+        } else {
+          alert("❌ Не удалось отправить заказ напрямую. Проверьте, что получатель (ID 7055963131) нажал /start у бота.");
+        }
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Отправить заказ";
+      }
+    };
+
+    renderTabs();
+    renderGrid();
+    updateSummary();
+  </script>
 </body>
 </html>
