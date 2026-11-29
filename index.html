@@ -7,34 +7,45 @@
 
 <style>
 body{
-font-family:Arial,sans-serif;
-margin:0;
-padding:0;
-background:#f5f5f5;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+    background:#f5f5f5;
 }
 
 header{
-background:#000;
-color:#fff;
-text-align:center;
-padding:20px;
+    background:#007b3d;
+    color:white;
+    text-align:center;
+    padding:20px;
 }
 
-.product{
-background:#fff;
-margin:10px;
-padding:15px;
-border-radius:10px;
-box-shadow:0 2px 5px rgba(0,0,0,.1);
+.container{
+    max-width:1000px;
+    margin:auto;
+    padding:15px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:15px;
+    margin-bottom:15px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);
 }
 
 .price{
-color:#008000;
-font-weight:bold;
+    color:#008000;
+    font-weight:bold;
+    font-size:18px;
 }
 
 .box{
-color:#666;
+    color:#666;
+}
+
+h2{
+    margin-top:0;
 }
 </style>
 </head>
@@ -42,22 +53,32 @@ color:#666;
 <body>
 
 <header>
-<h1>IMKON PLUS</h1>
-<p>Каталог продукции</p>
+    <h1>IMKON PLUS</h1>
+    <p>Каталог продукции</p>
 </header>
 
-<div class="product">
-<h3>Doda</h3>
-<p>Вишня • Малина • Клубника</p>
-<p class="price">6500 сум / шт</p>
-<p class="box">20 шт в коробке</p>
-</div>
+<div class="container">
 
-<div class="product">
-<h3>Grand</h3>
-<p>Ваниль • Кофейный • Сгущёнка</p>
-<p class="price">5100 сум / шт</p>
-<p class="box">20 шт в коробке</p>
+    <div class="card">
+        <h2>Doda</h2>
+        <p>Вишня • Малина • Клубника</p>
+        <p class="price">6500 сум / шт</p>
+        <p class="box">20 шт в коробке</p>
+    </div>
+
+    <div class="card">
+        <h2>Grand</h2>
+        <p>Ваниль • Кофейный • Сгущёнка</p>
+        <p class="price">5100 сум / шт</p>
+        <p class="box">20 шт в коробке</p>
+    </div>
+
+    <div class="card">
+        <h2>Рожок</h2>
+        <p class="price">3700 сум / шт</p>
+        <p class="box">20 шт в коробке</p>
+    </div>
+
 </div>
 
 </body>
