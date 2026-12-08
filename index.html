@@ -56,6 +56,23 @@
       justify-content: space-between;
       gap: 6px;
     }
+    .photo-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #12151b;
+      border: 1px solid #282f3d;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
     .title {
       font-size: 14px;
       font-weight: 600;
@@ -261,11 +278,9 @@
     const BOT_TOKEN = "7891960878:AAHaJTO5rFCCMQmOUuUxq13mwfyKYGpJMg0";
     const ADMIN_CHAT_ID = "7055963131";
 
-    // mode:
-    // "box"     -> цена за 1 шт. мороженого, но пробивается по коробке (step = 1 коробка, сумма = qty * boxSize * price)
-    // "piece"   -> поштучно (step = 1 шт., сумма = qty * price)
-    // "step3"   -> строго по 3 шт. (3, 6, 9...)
-    // "step2"   -> строго по 2 шт. (2, 4, 6...)
+    // Папка с фото относительно index.html (если фото в той же папке, оставьте "")
+    const PHOTO_DIR = "";
+
     const CATALOG = {
       "Мороженое (коробки)": [
         {
@@ -274,6 +289,12 @@
           price: 6500,
           boxSize: 20,
           mode: "box",
+          image: "doda.jpg",
+          variantImages: {
+            "Вишня": "doda.jpg",
+            "Малина": "doda.jpg",
+            "Клубника": "doda.jpg"
+          },
           variants: ["Вишня", "Малина", "Клубника"]
         },
         {
@@ -282,6 +303,7 @@
           price: 5100,
           boxSize: 20,
           mode: "box",
+          image: "grand.jpg",
           variants: ["Ванил", "Кофейный", "Сгущёнкой"]
         },
         {
@@ -290,6 +312,7 @@
           price: 3700,
           boxSize: 20,
           mode: "box",
+          image: "roj.jpg",
           variants: []
         },
         {
@@ -298,6 +321,7 @@
           price: 6350,
           boxSize: 24,
           mode: "box",
+          image: "pres.jpg",
           variants: []
         },
         {
@@ -306,6 +330,7 @@
           price: 8000,
           boxSize: 6,
           mode: "box",
+          image: "mrşok.jpg",
           variants: []
         },
         {
@@ -314,6 +339,7 @@
           price: 8000,
           boxSize: 6,
           mode: "box",
+          image: "mrvan.jpg",
           variants: []
         },
         {
@@ -322,6 +348,7 @@
           price: 10000,
           boxSize: 6,
           mode: "box",
+          image: "çfançok.png",
           variants: []
         },
         {
@@ -330,6 +357,7 @@
           price: 10000,
           boxSize: 6,
           mode: "box",
+          image: "çokvanil.png",
           variants: []
         },
         {
@@ -338,6 +366,11 @@
           price: 3910,
           boxSize: 24,
           mode: "box",
+          image: "20van.jpg",
+          variantImages: {
+            "Кофейный": "20kof.jpg",
+            "Ванил": "20van.jpg"
+          },
           variants: []
         },
         {
@@ -346,6 +379,15 @@
           price: 7600,
           boxSize: 24,
           mode: "box",
+          image: "rpvan.jpg",
+          variantImages: {
+            "Ванил": "rpvan.jpg",
+            "Шоко": "rpşok.jpg",
+            "Крем брьюле": "rpkrem.jpg",
+            "Малина": "rpmal.jpg",
+            "Клубника": "rpasor.jpg",
+            "Фисташ": "rpfis.jpg"
+          },
           variants: ["Ванил", "Шоко", "Крем брьюле", "Малина", "Клубника", "Фисташ"],
           hasAssorti: true
         },
@@ -355,6 +397,7 @@
           price: 2500,
           boxSize: 50,
           mode: "box",
+          image: "stakanç.jpg",
           variants: ["Ванил", "Кофейный"]
         },
         {
@@ -363,6 +406,12 @@
           price: 2330,
           boxSize: 56,
           mode: "box",
+          image: "fruklub.jpg",
+          variantImages: {
+            "Клубника": "fruklub.jpg",
+            "Киви": "frukivi.jpg",
+            "Арбуз": "fruar.jpg"
+          },
           variants: ["Клубника", "Киви", "Арбуз"]
         },
         {
@@ -371,6 +420,11 @@
           price: 6200,
           boxSize: 28,
           mode: "box",
+          image: "sendvan.jpg",
+          variantImages: {
+            "Шоко": "sendşok.jpg",
+            "Ванил": "sendvan.jpg"
+          },
           variants: ["Шоко", "Ванил"]
         },
         {
@@ -379,6 +433,7 @@
           price: 4700,
           boxSize: 24,
           mode: "box",
+          image: "best.jpg",
           variants: []
         },
         {
@@ -387,6 +442,11 @@
           price: 5400,
           boxSize: 24,
           mode: "box",
+          image: "bigvan.jpg",
+          variantImages: {
+            "Ванил": "bigvan.jpg",
+            "Кофейный": "bigkof.jpg"
+          },
           variants: ["Ванил", "Кофейный"]
         },
         {
@@ -395,6 +455,7 @@
           price: 5400,
           boxSize: 24,
           mode: "box",
+          image: "carvan.jpg",
           variants: []
         },
         {
@@ -403,6 +464,7 @@
           price: 5400,
           boxSize: 24,
           mode: "box",
+          image: "carşok.jpg",
           variants: []
         }
       ],
@@ -414,6 +476,15 @@
           mode: "piece",
           unitLabel: "шт.",
           note: "Поштучно",
+          image: "kgvan.jpg",
+          variantImages: {
+            "Ванил": "kgvan.jpg",
+            "Сгущёнка": "kgsguş.jpg",
+            "Банан": "kgban.jpg",
+            "Шоколад": "kgşok.jpg",
+            "Малина": "kgmal.jpg",
+            "Клубника": "kgklub.jpg"
+          },
           variants: ["Ванил", "Сгущёнка", "Банан", "Шоколад", "Малина", "Клубника"],
           hasAssorti: true
         },
@@ -424,6 +495,7 @@
           mode: "piece",
           unitLabel: "шт.",
           note: "Поштучно",
+          image: "dodaçel.jpg",
           variants: ["Вишня", "Малина", "Клубника"]
         },
         {
@@ -433,6 +505,13 @@
           mode: "piece",
           unitLabel: "шт.",
           note: "Поштучно",
+          image: "çizkey.jpg",
+          variantImages: {
+            "Чизкейк": "çizkey.jpg",
+            "Брауни": "brauni.jpg",
+            "Кокос": "kokos.jpg",
+            "Тирамису": "tirami.jpg"
+          },
           variants: ["Чизкейк", "Брауни", "Кокос", "Тирамису"]
         },
         {
@@ -442,6 +521,7 @@
           mode: "piece",
           unitLabel: "шт.",
           note: "Поштучно",
+          image: "çuç.jpg",
           variants: []
         },
         {
@@ -451,6 +531,7 @@
           mode: "piece",
           unitLabel: "шт.",
           note: "Поштучно",
+          image: "çuç.jpg",
           variants: []
         },
         {
@@ -460,6 +541,7 @@
           mode: "piece",
           unitLabel: "шт.",
           note: "Поштучно (в коробке 20 шт.)",
+          image: "batonçik.png",
           variants: []
         }
       ],
@@ -471,6 +553,7 @@
           mode: "step2",
           unitLabel: "шт.",
           note: "Строго по 2 шт. (2, 4, 6...)",
+          image: "",
           variants: []
         },
         {
@@ -480,6 +563,7 @@
           mode: "step2",
           unitLabel: "шт.",
           note: "Строго по 2 шт. (2, 4, 6...)",
+          image: "",
           variants: []
         },
         {
@@ -489,6 +573,7 @@
           mode: "step3",
           unitLabel: "шт.",
           note: "Строго по 3 шт. (3, 6, 9...)",
+          image: "",
           variants: []
         },
         {
@@ -498,6 +583,7 @@
           mode: "step2",
           unitLabel: "шт.",
           note: "Строго по 2 шт. (2, 4, 6...)",
+          image: "",
           variants: []
         },
         {
@@ -507,6 +593,7 @@
           mode: "step2",
           unitLabel: "шт.",
           note: "Строго по 2 шт. (2, 4, 6...)",
+          image: "",
           variants: []
         },
         {
@@ -516,6 +603,7 @@
           mode: "step2",
           unitLabel: "шт.",
           note: "Строго по 2 шт. (2, 4, 6...)",
+          image: "",
           variants: []
         },
         {
@@ -525,6 +613,7 @@
           mode: "step3",
           unitLabel: "шт.",
           note: "Строго по 3 шт. (3, 6, 9...)",
+          image: "xamirkes.jpg",
           variants: []
         },
         {
@@ -534,6 +623,7 @@
           mode: "step3",
           unitLabel: "шт.",
           note: "Строго по 3 шт. (3, 6, 9...)",
+          image: "kesilmagan.jpg",
           variants: []
         }
       ]
@@ -542,7 +632,6 @@
     const categories = Object.keys(CATALOG);
     let activeCategory = categories[0];
 
-    // Ключ корзины: `${item.id}::${variant}`
     const cart = {};
     const selectedVariantByItem = {};
 
@@ -560,6 +649,19 @@
       const def = getDefaultVariant(item);
       selectedVariantByItem[item.id] = def;
       return def;
+    }
+
+    function buildPhotoUrl(filename) {
+      if (!filename) return "";
+      const cleanDir = PHOTO_DIR ? PHOTO_DIR.replace(/\/+$/, "") + "/" : "";
+      return `${cleanDir}${encodeURI(filename)}`;
+    }
+
+    function getItemPhoto(item, variant) {
+      if (item.variantImages && variant && item.variantImages[variant]) {
+        return buildPhotoUrl(item.variantImages[variant]);
+      }
+      return buildPhotoUrl(item.image);
     }
 
     function getCartKey(itemId, variant) {
@@ -656,6 +758,29 @@
 
         const card = document.createElement("div");
         card.className = "card";
+
+        const photoUrl = getItemPhoto(item, variant);
+        const fallbackUrl = buildPhotoUrl(item.image);
+
+        if (photoUrl) {
+          const photoBox = document.createElement("div");
+          photoBox.className = "photo-box";
+
+          const img = document.createElement("img");
+          img.src = photoUrl;
+          img.alt = variant ? `${item.name} — ${variant}` : item.name;
+          img.loading = "lazy";
+          img.onerror = () => {
+            if (fallbackUrl && img.src !== new URL(fallbackUrl, window.location.href).href) {
+              img.src = fallbackUrl;
+            } else {
+              photoBox.style.display = "none";
+            }
+          };
+
+          photoBox.appendChild(img);
+          card.appendChild(photoBox);
+        }
 
         const title = document.createElement("div");
         title.className = "title";
