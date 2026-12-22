@@ -66,6 +66,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: zoom-in;
     }
     .photo-box img {
       width: 100%;
@@ -240,6 +241,49 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
+
+    /* Lightbox для увеличения фото */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+    }
+    .lightbox-caption {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #e5e9f0;
+      text-align: center;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 999px;
+      background: rgba(27, 31, 38, 0.9);
+      color: #fff;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -272,6 +316,12 @@
         <button class="btn-send" id="confirmSendBtn">Отправить заказ</button>
       </div>
     </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Закрыть">&times;</button>
+    <img id="lightboxImg" src="" alt="" />
+    <div class="lightbox-caption" id="lightboxCaption"></div>
   </div>
 
   <script>
@@ -624,6 +674,17 @@
           note: "Строго по 3 шт. (3, 6, 9...)",
           image: "kesilmagan.jpg",
           variants: []
+        },
+        {
+          id: "t_manti_40",
+          name: "Тесто для Манты (40 шт.)",
+          price: 26000,
+          mode: "step2",
+          unitLabel: "уп.",
+          packCount: 40,
+          note: "40 шт. в упаковке · строго по 2 уп. (2, 4, 6...)",
+          image: "manti.jpg",
+          variants: []
         }
       ]
     };
@@ -633,6 +694,35 @@
 
     const cart = {};
     const selectedVariantByItem = {};
+
+    const lightboxEl = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+    const lightboxCaption = document.getElementById("lightboxCaption");
+
+    function openLightbox(src, caption) {
+      if (!src) return;
+      lightboxImg.src = src;
+      lightboxImg.alt = caption || "";
+      lightboxCaption.textContent = caption || "";
+      lightboxEl.classList.add("open");
+      lightboxEl.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLightbox() {
+      lightboxEl.classList.remove("open");
+      lightboxEl.setAttribute("aria-hidden", "true");
+      lightboxImg.src = "";
+    }
+
+    document.getElementById("lightboxClose").onclick = closeLightbox;
+    lightboxEl.onclick = (e) => {
+      if (e.target === lightboxEl) closeLightbox();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightboxEl.classList.contains("open")) {
+        closeLightbox();
+      }
+    });
 
     function getDefaultVariant(item) {
       if (item.variants && item.variants.length > 0) {
@@ -767,7 +857,8 @@
 
           const img = document.createElement("img");
           img.src = photoUrl;
-          img.alt = variant ? `${item.name} — ${variant}` : item.name;
+          const caption = variant ? `${item.name} — ${variant}` : item.name;
+          img.alt = caption;
           img.loading = "lazy";
           img.onerror = () => {
             if (fallbackUrl && img.src !== new URL(fallbackUrl, window.location.href).href) {
@@ -776,6 +867,8 @@
               photoBox.style.display = "none";
             }
           };
+
+          photoBox.onclick = () => openLightbox(img.currentSrc || img.src, caption);
 
           photoBox.appendChild(img);
           card.appendChild(photoBox);
@@ -852,6 +945,8 @@
         qtySpan.className = "qty";
         if (item.mode === "box") {
           qtySpan.textContent = `${qty} кор. (${qty * item.boxSize} шт.)`;
+        } else if (item.packCount) {
+          qtySpan.textContent = `${qty} ${item.unitLabel} (${qty * item.packCount} шт.)`;
         } else {
           qtySpan.textContent = `${qty} шт.`;
         }
@@ -882,6 +977,8 @@
         const variantPart = variant ? ` [${variant}]` : "";
         if (item.mode === "box") {
           lines.push(`${item.name}${variantPart} — ${qty} кор. (${qty * item.boxSize} шт.) = ${formatSum(lineSum)} сум`);
+        } else if (item.packCount) {
+          lines.push(`${item.name}${variantPart} — ${qty} ${item.unitLabel} (${qty * item.packCount} шт.) = ${formatSum(lineSum)} сум`);
         } else {
           lines.push(`${item.name}${variantPart} — ${qty} шт. = ${formatSum(lineSum)} сум`);
         }
